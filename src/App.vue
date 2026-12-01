@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, markRaw, onMounted, ref } from "vue";
+import { computed, markRaw, nextTick, onMounted, ref } from "vue";
 import {
   ArrowDownToLine, Brush, Check, Eraser, Eye, EyeOff, Layers, PaintBucket, Pipette,
   Plus, Trash2, Undo2, Redo2, ZoomIn, ZoomOut, Grid2X2,
@@ -7,7 +7,7 @@ import {
 } from "lucide-vue-next";
 
 const SIZE = 32;
-type Tool = "pencil" | "eraser" | "fill" | "eyedropper";
+type Tool = "pencil" | "eraser" | "fill" | "eyedropper" | "hand";
 interface ArtLayer {
   id: number;
   name: string;
@@ -18,6 +18,7 @@ interface ArtLayer {
 interface LayerSnapshot { id: number; name: string; visible: boolean; opacity: number; pixels: ImageData; }
 interface Snapshot { layers: LayerSnapshot[]; activeId: number; }
 const canvas = ref<HTMLCanvasElement | null>(null);
+const canvasMat = ref<HTMLElement | null>(null);
 const layers = ref<ArtLayer[]>([]);
 const activeLayerId = ref(1);
 const nextLayerId = ref(2);
@@ -35,6 +36,8 @@ const projectName = ref("Untitled pond");
 const activePointers = new Map<number, { x: number; y: number }>();
 let pinchStartDistance = 0;
 let pinchStartZoom = 16;
+let panPointer: { id: number; x: number; y: number } | null = null;
+let spaceDown = false;
 const palette = ref(["#315f48","#6d9d55","#a9c96b","#dce5c9","#f6edcf","#e9a66f","#d77e69","#7898a0","#52616b","#252d31","#ffffff","#b8c9a0"]);
 const activeLayer = computed(() => layers.value.find(layer => layer.id === activeLayerId.value) ?? layers.value[0]);
 const zoomLabel = computed(() => `${Math.round(zoom.value / 16 * 100)}%`);
