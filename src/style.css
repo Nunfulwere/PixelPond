@@ -1,5 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@400;500;600;700;800;900&family=Silkscreen:wght@400;700&family=Press+Start+2P&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-@import "@pxlkit/ui-kit-vue/styles.css";
 
 :root {
   font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
@@ -15,27 +14,6 @@
   --cream: #f2eedc;
   --line: #d6ddc6;
   --muted: #84947b;
-  /* Pxlkit tokens follow PixelPond's original frog-green palette. */
-  --retro-bg: #e8edda;
-  --retro-surface: #eef2e5;
-  --retro-card: #f8f5e9;
-  --retro-text: #304b3b;
-  --retro-border: #c5d2b5;
-  --retro-border-strong: #849b75;
-  --retro-primary: #315f48;
-  --retro-secondary: #e9a66f;
-  --retro-accent: #a9c96b;
-  --retro-muted: #84947b;
-  --retro-green: #6d9d55;
-  --retro-green-hover: #315f48;
-  --retro-cyan: #7898a0;
-  --retro-red: #d77e69;
-  --retro-gold: #e9a66f;
-  --retro-purple: #8c7aa8;
-  --retro-pink: #d77e9a;
-  --retro-shadow-green: rgba(49, 95, 72, 0.28);
-  --retro-shadow-green-lg: rgba(49, 95, 72, 0.18);
-  --retro-shadow-gold: rgba(233, 166, 111, 0.28);
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
@@ -319,63 +297,78 @@ button { transition: background-color .08s linear, transform .08s linear; }
 button:active { transform: translate(1px, 1px); }
 
 
-/* PixelPond 0.5 — intentional pixel-art interface, not a rounded SaaS dashboard */
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
+
+/* PixelPond's own editor language: bitmap accents, readable working typography. */
 :root {
-  font-family: 'Silkscreen', monospace;
-  color: #24382b;
-  background: #cbd6b8;
-  --ink: #24382b;
-  --deep: #294d38;
-  --leaf: #62894b;
-  --sage: #a9c96b;
-  --paper: #f3efd9;
-  --cream: #e8e2c8;
-  --line: #657d59;
-  --muted: #77866a;
+  font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
+  color: #304b3b;
+  background: #e8edda;
 }
-body { background: #cbd6b8; }
-.app-shell { background: #cbd6b8; }
-.topbar, .tool-rail, .inspector, .canvas-card {
-  background: #f3efd9;
-  border: 2px solid #657d59;
-  border-radius: 0 !important;
-  box-shadow: 3px 3px 0 #9aaa85;
+body { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; }
+button, input { font: inherit; }
+.brand strong {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  line-height: 1.7;
+  letter-spacing: -0.8px;
 }
-.brand strong { font-family: 'Press Start 2P', monospace; font-size: 11px; letter-spacing: -1px; }
 .brand small, .saved-label, .canvas-meta, .canvas-topline, .canvas-foot,
-.canvas-status, .section-title, .inspector-bottom, .eyebrow { font-family: 'Silkscreen', monospace; }
-.brand-mark, .tool-rail button, .icon-button, .export-button, .panel-tabs button,
-.color-current, .subtle-button, .tip-card, .layer-row, .zoom-controls button,
-.mobile-toolbar, .palette-grid button, .project-title {
-  border-radius: 0 !important;
-}
-.tool-rail button { border: 1px solid transparent; }
-.tool-rail button.active, .export-button {
-  background: #294d38;
-  border: 2px solid #203c2c;
-  border-radius: 0;
-  box-shadow: 2px 2px 0 #8b9c78;
+.canvas-status, .section-title, .inspector-bottom, .eyebrow, .rail-label,
+.zoom-controls > span {
+  font-family: 'DM Mono', monospace;
 }
 .export-button, .panel-tabs button, .subtle-button, .mobile-toolbar button,
-.zoom-controls button { font-family: 'Silkscreen', monospace; }
-.canvas-heading h1 { font-family: 'Press Start 2P', monospace; font-size: 11px; line-height: 1.8; letter-spacing: 0; }
-.canvas-stage {
-  border: 2px solid #829773;
-  border-radius: 0 !important;
-  background-color: #dce5ca;
-  background-image: linear-gradient(90deg, #c2d0b4 1px, transparent 1px), linear-gradient(#c2d0b4 1px, transparent 1px);
-  background-size: 8px 8px;
+.zoom-controls button {
+  font-family: 'DM Mono', monospace;
 }
-.canvas-card { border-radius: 0 !important; }
-.canvas-mat { border-radius: 0 !important; }
-.canvas-wrap { border: 2px solid #536e4b; border-radius: 0 !important; box-shadow: 3px 3px 0 #9aaa85; aspect-ratio: 1; height: auto; }
-canvas { touch-action: none; image-rendering: pixelated; }
-.color-current, .layer-row, .tip-card { border: 1px solid #9cac8d; box-shadow: 2px 2px 0 #d3ddc4; }
-.palette-grid button { box-shadow: 0 0 0 1px #657d59; }
-.panel-tabs button.selected { background: #dce7ce; outline: 1px solid #657d59; }
-.layer-row.active-layer { border: 2px solid #537b43; box-shadow: inset 3px 0 #294d38, 2px 2px 0 #b7c6a5; }
-button:active { transform: translate(2px, 2px); }
+.canvas-heading h1 {
+  font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
+  font-size: clamp(18px, 1.7vw, 21px);
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+/* The viewport scrolls; the sprite itself is never capped to the viewport width. */
+.canvas-stage { overflow: hidden; }
+.canvas-card { min-width: 0; }
+.canvas-mat {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: min(54vh, 390px);
+  min-height: 260px;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.canvas-wrap {
+  flex: 0 0 auto;
+  margin: auto;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 1;
+  height: auto;
+  touch-action: none;
+}
+.canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
 @media (max-width: 620px) {
-  .canvas-wrap { max-width: 76vw; height: auto; aspect-ratio: 1; }
+  .canvas-mat {
+    height: min(44vh, 320px);
+    min-height: 220px;
+    overflow: auto;
+  }
+  .canvas-wrap {
+    max-width: none !important;
+    max-height: none !important;
+  }
 }
