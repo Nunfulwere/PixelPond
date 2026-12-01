@@ -1,14 +1,26 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, markRaw, onMounted, ref } from "vue";
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, Brush, Check, Circle,
-  Eraser, FlipHorizontal, Grid2X2, Hand, Layers, Minus, Palette,
-  Redo2, RotateCcw, Square, Undo2, ZoomIn, ZoomOut
+  ArrowDownToLine, Brush, Check, Eraser, Eye, EyeOff, Layers,
+  Plus, Trash2, Undo2, Redo2, ZoomIn, ZoomOut, Grid2X2,
+  Palette, RotateCcw, ChevronUp, ChevronDown
 } from "lucide-vue-next";
 
-type Tool = "pencil" | "eraser" | "line" | "rectangle" | "hand";
 const SIZE = 32;
+type Tool = "pencil" | "eraser";
+interface ArtLayer {
+  id: number;
+  name: string;
+  canvas: HTMLCanvasElement;
+  visible: boolean;
+  opacity: number;
+}
+interface LayerSnapshot { id: number; name: string; visible: boolean; opacity: number; pixels: ImageData; }
+interface Snapshot { layers: LayerSnapshot[]; activeId: number; }
 const canvas = ref<HTMLCanvasElement | null>(null);
+const layers = ref<ArtLayer[]>([]);
+const activeLayerId = ref(1);
+const nextLayerId = ref(2);
 const tool = ref<Tool>("pencil");
 const color = ref("#315f48");
 const brushSize = ref(1);
@@ -16,47 +28,68 @@ const zoom = ref(16);
 const showGrid = ref(true);
 const isDrawing = ref(false);
 const activeTab = ref("palette");
-const history = ref<ImageData[]>([]);
+const history = ref<Snapshot[]>([]);
 const historyIndex = ref(-1);
 const status = ref("Ready to create");
 const projectName = ref("Untitled pond");
 const palette = ref(["#315f48","#6d9d55","#a9c96b","#dce5c9","#f6edcf","#e9a66f","#d77e69","#7898a0","#52616b","#252d31","#ffffff","#b8c9a0"]);
-const swatches = computed(() => palette.value);
+const activeLayer = computed(() => layers.value.find(layer => layer.id === activeLayerId.value) ?? layers.value[0]);
 const zoomLabel = computed(() => `${Math.round(zoom.value / 16 * 100)}%`);
 
-function ctx() {
-  return canvas.value?.getContext("2d", { willReadFrequently: true }) ?? null;
+function makeLayer(id: number, name: string): ArtLayer {
+  const buffer = document.createElement("canvas");
+  buffer.width = buffer.height = SIZE;
+  return { id, name, canvas: markRaw(buffer), visible: true, opacity: 1 };
+}
+function render() {
+  const target = canvas.value?.getContext("2d");
+  if (!target) return;
+  target.clearRect(0, 0, SIZE, SIZE);
+  target.imageSmoothingEnabled = false;
+  for (const layer of layers.value) {
+    if (!layer.visible) continue;
+    target.globalAlpha = layer.opacity;
+    target.drawImage(layer.canvas, 0, 0);
+  }
+  target.globalAlpha = 1;
+}
+function snapshot(): Snapshot {
+  return {
+    activeId: activeLayerId.value,
+    layers: layers.value.map(layer => ({
+      id: layer.id, name: layer.name, visible: layer.visible, opacity: layer.opacity,
+      pixels: layer.canvas.getContext("2d")!.getImageData(0, 0, SIZE, SIZE)
+    }))
+  };
 }
 function saveHistory() {
-  const c = ctx();
-  if (!c) return;
   history.value = history.value.slice(0, historyIndex.value + 1);
-  history.value.push(c.getImageData(0, 0, SIZE, SIZE));
+  history.value.push(snapshot());
   if (history.value.length > 60) history.value.shift();
   historyIndex.value = history.value.length - 1;
 }
 function restoreHistory(index: number) {
-  const c = ctx();
-  if (!c || index < 0 || index >= history.value.length) return;
+  if (index < 0 || index >= history.value.length) return;
+  const saved = history.value[index];
+  layers.value = saved.layers.map(item => {
+    const layer = makeLayer(item.id, item.name);
+    layer.visible = item.visible; layer.opacity = item.opacity;
+    layer.canvas.getContext("2d")!.putImageData(item.pixels, 0, 0);
+    return layer;
+  });
+  activeLayerId.value = saved.activeId;
+  nextLayerId.value = Math.max(1, ...layers.value.map(layer => layer.id)) + 1;
   historyIndex.value = index;
-  c.putImageData(history.value[index], 0, 0);
+  render();
 }
 function initCanvas() {
-  const c = ctx();
-  if (!c) return;
-  c.imageSmoothingEnabled = false;
-  c.clearRect(0, 0, SIZE, SIZE);
-  // A tiny starter scene makes the blank canvas feel welcoming.
-  c.fillStyle = "#a9c96b";
-  c.fillRect(10, 12, 12, 7);
-  c.fillRect(8, 14, 16, 3);
-  c.fillStyle = "#6d9d55";
-  c.fillRect(13, 13, 6, 5);
-  c.fillStyle = "#315f48";
-  c.fillRect(15, 14, 2, 2);
-  c.fillRect(12, 16, 2, 1);
-  c.fillRect(19, 16, 2, 1);
-  saveHistory();
+  const first = makeLayer(1, "Background");
+  layers.value = [first];
+  const c = first.canvas.getContext("2d")!;
+  c.fillStyle = "#a9c96b"; c.fillRect(10, 12, 12, 7); c.fillRect(8, 14, 16, 3);
+  c.fillStyle = "#6d9d55"; c.fillRect(13, 13, 6, 5);
+  c.fillStyle = "#315f48"; c.fillRect(15, 14, 2, 2); c.fillRect(12, 16, 2, 1); c.fillRect(19, 16, 2, 1);
+  render(); saveHistory();
 }
 function point(event: PointerEvent) {
   const rect = canvas.value!.getBoundingClientRect();
@@ -66,168 +99,145 @@ function point(event: PointerEvent) {
   };
 }
 function stamp(x: number, y: number) {
-  const c = ctx();
-  if (!c) return;
+  if (!activeLayer.value || !activeLayer.value.visible) return;
+  const c = activeLayer.value.canvas.getContext("2d")!;
   const s = brushSize.value;
-  c.fillStyle = tool.value === "eraser" ? "rgba(0,0,0,0)" : color.value;
-  if (tool.value === "eraser") c.clearRect(x - Math.floor(s/2), y - Math.floor(s/2), s, s);
-  else c.fillRect(x - Math.floor(s/2), y - Math.floor(s/2), s, s);
+  if (tool.value === "eraser") c.clearRect(x - Math.floor(s / 2), y - Math.floor(s / 2), s, s);
+  else { c.fillStyle = color.value; c.fillRect(x - Math.floor(s / 2), y - Math.floor(s / 2), s, s); }
+  render();
 }
 function startDraw(event: PointerEvent) {
-  if (tool.value === "hand") return;
+  if (!activeLayer.value?.visible) { status.value = "Show this layer before drawing"; return; }
   isDrawing.value = true;
   canvas.value?.setPointerCapture(event.pointerId);
   saveHistory();
-  const p = point(event);
-  stamp(p.x, p.y);
+  const p = point(event); stamp(p.x, p.y);
 }
 function moveDraw(event: PointerEvent) {
   if (!isDrawing.value) return;
-  const p = point(event);
-  stamp(p.x, p.y);
+  const p = point(event); stamp(p.x, p.y);
 }
 function stopDraw() {
-  isDrawing.value = false;
-  status.value = "Changes saved in history";
+  if (!isDrawing.value) return;
+  isDrawing.value = false; status.value = "Changes saved in history";
 }
 function undo() { restoreHistory(historyIndex.value - 1); status.value = "Undo"; }
 function redo() { restoreHistory(historyIndex.value + 1); status.value = "Redo"; }
+function addLayer() {
+  const layer = makeLayer(nextLayerId.value++, `Layer ${layers.value.length + 1}`);
+  layers.value.push(layer); activeLayerId.value = layer.id;
+  saveHistory(); render(); status.value = "New layer added";
+}
+function deleteLayer(id: number) {
+  if (layers.value.length === 1) { status.value = "Keep at least one layer"; return; }
+  const index = layers.value.findIndex(layer => layer.id === id);
+  layers.value = layers.value.filter(layer => layer.id !== id);
+  if (activeLayerId.value === id) activeLayerId.value = layers.value[Math.max(0, index - 1)].id;
+  saveHistory(); render(); status.value = "Layer deleted";
+}
+function toggleLayer(layer: ArtLayer) {
+  layer.visible = !layer.visible; saveHistory(); render();
+}
+function renameLayer(layer: ArtLayer) {
+  const name = window.prompt("Name this layer", layer.name);
+  if (name?.trim()) { layer.name = name.trim().slice(0, 32); saveHistory(); }
+}
+function moveLayer(index: number, direction: number) {
+  const target = index + direction;
+  if (target < 0 || target >= layers.value.length) return;
+  const copy = [...layers.value];
+  [copy[index], copy[target]] = [copy[target], copy[index]];
+  layers.value = copy; saveHistory(); render();
+}
 function clearCanvas() {
-  const c = ctx();
-  if (!c) return;
+  if (!activeLayer.value) return;
   saveHistory();
-  c.clearRect(0, 0, SIZE, SIZE);
-  saveHistory();
-  status.value = "Canvas cleared";
+  activeLayer.value.canvas.getContext("2d")!.clearRect(0, 0, SIZE, SIZE);
+  render(); saveHistory(); status.value = "Active layer cleared";
 }
 function exportPng() {
   const source = canvas.value;
   if (!source) return;
+  render();
   const out = document.createElement("canvas");
-  out.width = SIZE * 16; out.height = SIZE * 16;
+  out.width = out.height = SIZE * 16;
   const c = out.getContext("2d");
   if (!c) return;
-  c.imageSmoothingEnabled = false;
-  c.drawImage(source, 0, 0, out.width, out.height);
+  c.imageSmoothingEnabled = false; c.drawImage(source, 0, 0, out.width, out.height);
   const link = document.createElement("a");
   link.download = `${projectName.value.trim().replace(/\s+/g, "-") || "pixelpond-art"}.png`;
-  link.href = out.toDataURL("image/png");
-  link.click();
-  status.value = "PNG exported";
+  link.href = out.toDataURL("image/png"); link.click(); status.value = "PNG exported";
 }
-function addColor() {
-  if (!palette.value.includes(color.value)) palette.value.push(color.value);
-}
-function changeZoom(amount: number) {
-  zoom.value = Math.max(8, Math.min(24, zoom.value + amount));
-}
+function addColor() { if (!palette.value.includes(color.value)) palette.value.push(color.value); }
+function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(24, zoom.value + amount)); }
 onMounted(initCanvas);
 </script>
 
 <template>
   <main class="app-shell">
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark"><span>✿</span></div>
-        <div><strong>pixelpond</strong><small>little art, big ideas</small></div>
-      </div>
-      <div class="project-title">
-        <span class="status-dot"></span>
-        <input v-model="projectName" aria-label="Project name" />
-        <span class="saved-label"><Check :size="13" /> Saved locally</span>
-      </div>
+      <div class="brand"><div class="brand-mark"><span>✿</span></div><div><strong>pixelpond</strong><small>little art, big ideas</small></div></div>
+      <div class="project-title"><span class="status-dot"></span><input v-model="projectName" aria-label="Project name" /><span class="saved-label"><Check :size="13" /> Session ready</span></div>
       <div class="top-actions">
         <button class="icon-button" title="Undo" :disabled="historyIndex <= 0" @click="undo"><Undo2 /></button>
         <button class="icon-button" title="Redo" :disabled="historyIndex >= history.length - 1" @click="redo"><Redo2 /></button>
-        <span class="top-divider"></span>
-        <button class="export-button" @click="exportPng"><ArrowDownToLine :size="16" /> Export PNG</button>
+        <span class="top-divider"></span><button class="export-button" @click="exportPng"><ArrowDownToLine :size="16" /> Export PNG</button>
       </div>
     </header>
-
     <div class="workspace">
       <aside class="tool-rail">
         <div class="rail-label">TOOLS</div>
         <button :class="{ active: tool === 'pencil' }" title="Pencil" @click="tool = 'pencil'"><Brush /></button>
         <button :class="{ active: tool === 'eraser' }" title="Eraser" @click="tool = 'eraser'"><Eraser /></button>
-        <div class="rail-rule"></div>
-        <button :class="{ active: tool === 'line' }" title="Line (coming soon)" @click="tool = 'line'"><Minus /></button>
-        <button :class="{ active: tool === 'rectangle' }" title="Rectangle (coming soon)" @click="tool = 'rectangle'"><Square /></button>
-        <button :class="{ active: tool === 'hand' }" title="Hand tool" @click="tool = 'hand'"><Hand /></button>
-        <div class="rail-spacer"></div>
-        <button title="Clear canvas" @click="clearCanvas"><RotateCcw /></button>
+        <div class="rail-rule"></div><button title="Clear active layer" @click="clearCanvas"><RotateCcw /></button>
+        <div class="rail-spacer"></div><button title="Layers panel" @click="activeTab = 'layers'"><Layers /></button>
       </aside>
-
       <section class="canvas-area">
-        <div class="canvas-heading">
-          <div><span class="eyebrow">YOUR CANVAS</span><h1>A fresh little canvas</h1></div>
-          <div class="canvas-meta"><span class="live-dot"></span> 32 × 32 px <span class="meta-divider">·</span> RGBA</div>
-        </div>
+        <div class="canvas-heading"><div><span class="eyebrow">YOUR CANVAS</span><h1>A fresh little canvas</h1></div><div class="canvas-meta"><span class="live-dot"></span> 32 × 32 px <span>·</span> RGBA</div></div>
         <div class="canvas-stage">
           <div class="canvas-card">
             <div class="canvas-topline"><span>✿ &nbsp; artwork space</span><span>32 × 32</span></div>
-            <div class="canvas-mat">
-              <div class="canvas-wrap" :style="{ width: `${zoom * 16}px`, height: `${zoom * 16}px` }">
-                <canvas ref="canvas" width="32" height="32" :class="{ 'with-grid': showGrid }"
-                  @pointerdown="startDraw" @pointermove="moveDraw" @pointerup="stopDraw"
-                  @pointercancel="stopDraw" @pointerleave="stopDraw" />
-              </div>
-            </div>
-            <div class="canvas-foot"><span><i class="keycap">●</i> {{ tool }} tool</span><span>✦ Make something lovely</span></div>
+            <div class="canvas-mat"><div class="canvas-wrap" :style="{ width: `${zoom * 16}px`, height: `${zoom * 16}px` }">
+              <canvas ref="canvas" width="32" height="32" :class="{ 'with-grid': showGrid }" @pointerdown="startDraw" @pointermove="moveDraw" @pointerup="stopDraw" @pointercancel="stopDraw" @pointerleave="stopDraw" />
+            </div></div>
+            <div class="canvas-foot"><span>● {{ tool }} tool · {{ activeLayer?.name }}</span><span>✦ Make something lovely</span></div>
           </div>
           <div class="floating-hint">✧ &nbsp; Every pixel has a story</div>
         </div>
-        <footer class="canvas-status">
-          <span>{{ status }}</span>
-          <div class="zoom-controls">
-            <button @click="changeZoom(-2)" title="Zoom out"><ZoomOut :size="15" /></button>
-            <span>{{ zoomLabel }}</span>
-            <button @click="changeZoom(2)" title="Zoom in"><ZoomIn :size="15" /></button>
-            <button class="grid-toggle" :class="{ selected: showGrid }" @click="showGrid = !showGrid"><Grid2X2 :size="14" /> Grid</button>
-          </div>
-        </footer>
+        <footer class="canvas-status"><span>{{ status }}</span><div class="zoom-controls">
+          <button @click="changeZoom(-2)" title="Zoom out"><ZoomOut :size="15" /></button><span>{{ zoomLabel }}</span><button @click="changeZoom(2)" title="Zoom in"><ZoomIn :size="15" /></button>
+          <button class="grid-toggle" :class="{ selected: showGrid }" @click="showGrid = !showGrid"><Grid2X2 :size="14" /> Grid</button>
+        </div></footer>
       </section>
-
       <aside class="inspector">
-        <div class="panel-tabs">
-          <button :class="{ selected: activeTab === 'palette' }" @click="activeTab = 'palette'"><Palette :size="15" /> Colors</button>
-          <button :class="{ selected: activeTab === 'layers' }" @click="activeTab = 'layers'"><Layers :size="15" /> Layers</button>
-        </div>
+        <div class="panel-tabs"><button :class="{ selected: activeTab === 'palette' }" @click="activeTab = 'palette'"><Palette :size="15" /> Colors</button><button :class="{ selected: activeTab === 'layers' }" @click="activeTab = 'layers'"><Layers :size="15" /> Layers</button></div>
         <template v-if="activeTab === 'palette'">
-          <section class="panel-section">
-            <div class="section-title"><span>ACTIVE COLOR</span><span class="tiny-leaf">✿</span></div>
-            <div class="color-current">
-              <input v-model="color" type="color" aria-label="Choose drawing color" />
-              <div><strong>{{ color.toUpperCase() }}</strong><small>Click to change color</small></div>
-            </div>
-            <div class="palette-grid">
-              <button v-for="swatch in swatches" :key="swatch" :style="{ background: swatch }"
-                :class="{ chosen: color.toLowerCase() === swatch.toLowerCase() }"
-                :title="swatch" @click="color = swatch"><Check v-if="color.toLowerCase() === swatch.toLowerCase()" :size="13" /></button>
-            </div>
+          <section class="panel-section"><div class="section-title"><span>ACTIVE COLOR</span><span>✿</span></div>
+            <div class="color-current"><input v-model="color" type="color" aria-label="Choose drawing color" /><div><strong>{{ color.toUpperCase() }}</strong><small>Click to change color</small></div></div>
+            <div class="palette-grid"><button v-for="swatch in palette" :key="swatch" :style="{ background: swatch }" :class="{ chosen: color.toLowerCase() === swatch.toLowerCase() }" :title="swatch" @click="color = swatch"><Check v-if="color.toLowerCase() === swatch.toLowerCase()" :size="13" /></button></div>
             <button class="subtle-button" @click="addColor">+ Add current color</button>
           </section>
-          <section class="panel-section brush-section">
-            <div class="section-title"><span>BRUSH SIZE</span><strong>{{ brushSize }} px</strong></div>
-            <input v-model.number="brushSize" type="range" min="1" max="6" />
-            <div class="range-labels"><span>Fine</span><span>Chunky</span></div>
-          </section>
-          <section class="tip-card"><span>☘</span><div><strong>A little tip</strong><p>Start with a few big shapes, then add the tiny details that bring your art to life.</p></div></section>
+          <section class="panel-section brush-section"><div class="section-title"><span>BRUSH SIZE</span><strong>{{ brushSize }} px</strong></div><input v-model.number="brushSize" type="range" min="1" max="6" /><div class="range-labels"><span>Fine</span><span>Chunky</span></div></section>
+          <section class="tip-card"><span>☘</span><div><strong>A little tip</strong><p>Use separate layers for your background, shapes and tiny finishing details.</p></div></section>
         </template>
         <template v-else>
-          <section class="panel-section">
-            <div class="section-title"><span>LAYERS</span><span class="layer-count">1 layer</span></div>
-            <div class="layer-row"><span class="layer-thumb">✿</span><div><strong>Layer 1</strong><small>32 × 32 px</small></div><span class="visible-eye">◉</span></div>
-            <p class="coming-note">Layer controls are coming in the next update.</p>
+          <section class="panel-section layers-panel">
+            <div class="section-title"><span>LAYERS</span><span>{{ layers.length }} layer{{ layers.length === 1 ? '' : 's' }}</span></div>
+            <button class="subtle-button add-layer" @click="addLayer"><Plus :size="14" /> Add new layer</button>
+            <div class="layer-list">
+              <div v-for="(layer, index) in [...layers].reverse()" :key="layer.id" class="layer-row" :class="{ 'active-layer': layer.id === activeLayerId }" @click="activeLayerId = layer.id">
+                <button class="layer-visibility" :title="layer.visible ? 'Hide layer' : 'Show layer'" @click.stop="toggleLayer(layer)"><Eye v-if="layer.visible" :size="15" /><EyeOff v-else :size="15" /></button>
+                <span class="layer-thumb">✿</span>
+                <div class="layer-name" @dblclick.stop="renameLayer(layer)"><strong>{{ layer.name }}</strong><small>{{ layer.opacity * 100 }}% opacity</small></div>
+                <div class="layer-actions"><button title="Move layer up" @click.stop="moveLayer(layers.findIndex(item => item.id === layer.id), 1)"><ChevronUp :size="13" /></button><button title="Move layer down" @click.stop="moveLayer(layers.findIndex(item => item.id === layer.id), -1)"><ChevronDown :size="13" /></button><button title="Delete layer" @click.stop="deleteLayer(layer.id)"><Trash2 :size="13" /></button></div>
+              </div>
+            </div>
+            <p class="coming-note">Select a layer to draw on it. Double-tap its name to rename. Hidden layers won't appear in your export.</p>
           </section>
         </template>
-        <div class="inspector-bottom"><span>MADE FOR MAKING</span><span>✿ &nbsp; pixelpond v0.1</span></div>
+        <div class="inspector-bottom"><span>MADE FOR MAKING</span><span>✿ &nbsp; pixelpond v0.2</span></div>
       </aside>
     </div>
-    <div class="mobile-toolbar">
-      <button :class="{ active: tool === 'pencil' }" @click="tool = 'pencil'"><Brush /> Pencil</button>
-      <button :class="{ active: tool === 'eraser' }" @click="tool = 'eraser'"><Eraser /> Eraser</button>
-      <button @click="undo"><Undo2 /> Undo</button>
-      <button @click="exportPng"><ArrowDownToLine /> Export</button>
-    </div>
+    <div class="mobile-toolbar"><button :class="{ active: tool === 'pencil' }" @click="tool = 'pencil'"><Brush /> Pencil</button><button :class="{ active: tool === 'eraser' }" @click="tool = 'eraser'"><Eraser /> Eraser</button><button @click="undo"><Undo2 /> Undo</button><button @click="activeTab = 'layers'"><Layers /> Layers</button><button @click="exportPng"><ArrowDownToLine /> Export</button></div>
   </main>
 </template>
