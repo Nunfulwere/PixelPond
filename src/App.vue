@@ -49,10 +49,11 @@ function handleShortcut(event: KeyboardEvent) {
   if (event.key.toLowerCase() === "e") tool.value = "eraser";
   if (event.key.toLowerCase() === "g") tool.value = "fill";
   if (event.key.toLowerCase() === "i") tool.value = "eyedropper";
+  if (event.code === "Space") { spaceDown = true; event.preventDefault(); }
   if (event.key === "+" || event.key === "=") zoom.value = Math.min(128, zoom.value + 2);
   if (event.key === "-") zoom.value = Math.max(8, zoom.value - 2);
 }
-onMounted(() => { initCanvas(); window.addEventListener("keydown", handleShortcut); });
+onMounted(() => { initCanvas(); window.addEventListener("keydown", handleShortcut); window.addEventListener("keyup", (event) => { if (event.code === "Space") spaceDown = false; }); window.addEventListener("blur", () => { spaceDown = false; panPointer = null; }); });
 
 function makeLayer(id: number, name: string): ArtLayer {
   const buffer = document.createElement("canvas");
@@ -152,46 +153,30 @@ function pointerDistance() {
   return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
 }
 function handlePointerDown(event: PointerEvent) {
+  const target = event.currentTarget as HTMLCanvasElement;
   if (event.pointerType === "touch") {
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    // Capture each finger so both pointer streams keep reaching the canvas during a pinch.
-    const target = event.currentTarget as HTMLCanvasElement;
-    try { target.setPointerCapture(event.pointerId); } catch { /* The pointer may already have been released. */ }
-    if (activePointers.size >= 2) {
-      if (isDrawing.value) stopDraw();
-      pinchStartDistance = pointerDistance();
-      pinchStartZoom = zoom.value;
-      event.preventDefault();
-      return;
-    }
+    try { target.setPointerCapture(event.pointerId); } catch { /* ignore */ }
+    if (activePointers.size >= 2) { if (isDrawing.value) stopDraw(); pinchStartDistance = pointerDistance(); pinchStartZoom = zoom.value; panPointer = null; event.preventDefault(); return; }
+    if (tool.value === "hand") { panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY }; event.preventDefault(); return; }
   }
+  if (event.pointerType === "mouse" && (spaceDown || tool.value === "hand")) { panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY }; try { target.setPointerCapture(event.pointerId); } catch { /* ignore */ } event.preventDefault(); return; }
   startDraw(event);
 }
 function handlePointerMove(event: PointerEvent) {
   if (event.pointerType === "touch" && activePointers.has(event.pointerId)) {
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (activePointers.size >= 2) {
-      const distance = pointerDistance();
-      if (pinchStartDistance > 0) {
-        zoom.value = Math.max(8, Math.min(128, Math.round(pinchStartZoom * distance / pinchStartDistance)));
-      }
-      event.preventDefault();
-      return;
-    }
+    if (activePointers.size >= 2) { const distance = pointerDistance(); if (pinchStartDistance > 0) zoom.value = Math.max(8, Math.min(128, Math.round(pinchStartZoom * distance / pinchStartDistance))); event.preventDefault(); return; }
   }
+  if (panPointer?.id === event.pointerId && canvasMat.value) { canvasMat.value.scrollLeft -= event.clientX - panPointer.x; canvasMat.value.scrollTop -= event.clientY - panPointer.y; panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY }; event.preventDefault(); return; }
   moveDraw(event);
 }
 function handlePointerUp(event: PointerEvent) {
-  if (event.pointerType === "touch") {
-    activePointers.delete(event.pointerId);
-    if (activePointers.size < 2) pinchStartDistance = 0;
-    if (activePointers.size === 0) stopDraw();
-    return;
-  }
+  if (event.pointerType === "touch") { activePointers.delete(event.pointerId); if (activePointers.size < 2) pinchStartDistance = 0; if (panPointer?.id === event.pointerId) panPointer = null; if (activePointers.size === 0) stopDraw(); return; }
+  if (panPointer?.id === event.pointerId) panPointer = null;
   stopDraw();
 }
 function handleCanvasWheel(event: WheelEvent) {
-  // Ctrl/Command + trackpad pinch is reported as a modified wheel event by desktop browsers.
   if (!event.ctrlKey && !event.metaKey) return;
   event.preventDefault();
   changeZoom(event.deltaY < 0 ? 2 : -2);
@@ -298,7 +283,7 @@ function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(128, zoo
         <div class="canvas-stage">
           <div class="canvas-card">
             <div class="canvas-topline"><span>✿ &nbsp; artwork space</span><span>32 × 32</span></div>
-            <div class="canvas-mat" @wheel="handleCanvasWheel"><div class="canvas-wrap" :style="{ width: `${zoom * 16}px` }">
+            <div ref="canvasMat" class="canvas-mat" @wheel="handleCanvasWheel"><div class="canvas-wrap" :style="{ width: `${zoom * 16}px` }">
               <canvas ref="canvas" width="32" height="32" :class="{ 'with-grid': showGrid }" @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp" @pointercancel="handlePointerUp" />
             </div></div>
             <div class="canvas-foot"><span>● {{ tool }} tool · {{ activeLayer?.name }}</span><span>✦ Make something lovely</span></div>
