@@ -124,7 +124,7 @@ canvas.with-grid { background-image: linear-gradient(to right,#71866b22 1px,tran
   .canvas-stage { min-height: 390px; padding: 10px; }
   .canvas-card { padding: 9px; }
   .canvas-mat { min-height: 320px; }
-  .canvas-wrap { width: min(72vw, 390px) !important; height: min(72vw, 390px) !important; }
+  .canvas-wrap { max-width: 76vw; height: auto; aspect-ratio: 1; }
   .floating-hint { display: none; }
   .inspector { grid-column: 1; display: block; }
   .panel-section { padding: 12px; }
@@ -246,8 +246,7 @@ canvas:not(.with-grid) { background-color: #f5f7ef; }
   .canvas-card { width: 100%; min-width: 0; }
   .canvas-mat { width: 100%; min-width: 0; display: grid; place-items: center; overflow: hidden; }
   .canvas-wrap {
-    width: min(76vw, 390px) !important;
-    height: min(76vw, 390px) !important;
+    max-width: 76vw; height: auto; aspect-ratio: 1;
     max-width: 100%;
     flex: none;
   }
