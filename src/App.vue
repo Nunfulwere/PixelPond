@@ -313,10 +313,10 @@ function changeZoom(amount: number) { const mat = canvasMat.value; const next = 
             <px-button class="subtle-button add-layer" size="small" shape="rect" variant="outline" theme="success" block @click="addLayer"><Plus :size="14" /> Add new layer</px-button>
             <div class="layer-list">
               <div v-for="(layer, index) in [...layers].reverse()" :key="layer.id" class="layer-row" :class="{ 'active-layer': layer.id === activeLayerId }" @click="activeLayerId = layer.id">
-                <button class="layer-visibility" :title="layer.visible ? 'Hide layer' : 'Show layer'" @click.stop="toggleLayer(layer)"><Eye v-if="layer.visible" :size="15" /><EyeOff v-else :size="15" /></button>
+                <px-button class="layer-visibility" size="small" shape="square" variant="plain" :title="layer.visible ? 'Hide layer' : 'Show layer'" @click.stop="toggleLayer(layer)"><Eye v-if="layer.visible" :size="15" /><EyeOff v-else :size="15" /></px-button>
                 <span class="layer-thumb">✿</span>
                 <div class="layer-name" @dblclick.stop="renameLayer(layer)"><strong>{{ layer.name }}</strong><small>{{ layer.opacity * 100 }}% opacity</small></div>
-                <div class="layer-actions"><button title="Move layer up" @click.stop="moveLayer(layers.findIndex(item => item.id === layer.id), 1)"><ChevronUp :size="13" /></button><button title="Move layer down" @click.stop="moveLayer(layers.findIndex(item => item.id === layer.id), -1)"><ChevronDown :size="13" /></button><button title="Delete layer" @click.stop="deleteLayer(layer.id)"><Trash2 :size="13" /></button></div>
+                <div class="layer-actions"><px-button size="small" shape="square" variant="plain" title="Move layer up" @click.stop="moveLayer(layers.findIndex(item => item.id === layer.id), 1)"><ChevronUp :size="13" /></px-button><px-button size="small" shape="square" variant="plain" title="Move layer down" @click.stop="moveLayer(layers.findIndex(item => item.id === layer.id), -1)"><ChevronDown :size="13" /></px-button><px-button size="small" shape="square" variant="plain" theme="danger" title="Delete layer" @click.stop="deleteLayer(layer.id)"><Trash2 :size="13" /></px-button></div>
               </div>
             </div>
             <p class="coming-note">Select a layer to draw on it. Double-tap its name to rename. Hidden layers won't appear in your export.</p>
