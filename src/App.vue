@@ -119,7 +119,9 @@ function moveDraw(event: PointerEvent) {
 }
 function stopDraw() {
   if (!isDrawing.value) return;
-  isDrawing.value = false; status.value = "Changes saved in history";
+  isDrawing.value = false;
+  saveHistory();
+  status.value = "Changes saved in history";
 }
 function undo() { restoreHistory(historyIndex.value - 1); status.value = "Undo"; }
 function redo() { restoreHistory(historyIndex.value + 1); status.value = "Redo"; }
