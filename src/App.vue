@@ -24,7 +24,7 @@ const nextLayerId = ref(2);
 const tool = ref<Tool>("pencil");
 const color = ref("#315f48");
 const brushSize = ref(1);
-const zoom = ref(16);
+const zoom = ref(24);
 const showGrid = ref(true);
 const isDrawing = ref(false);
 const activeTab = ref("palette");
@@ -46,7 +46,7 @@ function handleShortcut(event: KeyboardEvent) {
   if (event.key.toLowerCase() === "e") tool.value = "eraser";
   if (event.key.toLowerCase() === "g") tool.value = "fill";
   if (event.key.toLowerCase() === "i") tool.value = "eyedropper";
-  if (event.key === "+" || event.key === "=") zoom.value = Math.min(24, zoom.value + 2);
+  if (event.key === "+" || event.key === "=") zoom.value = Math.min(128, zoom.value + 2);
   if (event.key === "-") zoom.value = Math.max(8, zoom.value - 2);
 }
 onMounted(() => { initCanvas(); window.addEventListener("keydown", handleShortcut); });
@@ -161,7 +161,7 @@ function handlePointerMove(event: PointerEvent) {
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (activePointers.size >= 2) {
       const distance = pointerDistance();
-      if (pinchStartDistance > 0) zoom.value = Math.max(8, Math.min(24, Math.round(pinchStartZoom * distance / pinchStartDistance)));
+      if (pinchStartDistance > 0) zoom.value = Math.max(8, Math.min(128, Math.round(pinchStartZoom * distance / pinchStartDistance)));
       event.preventDefault(); return;
     }
   }
@@ -243,7 +243,7 @@ function exportPng() {
   link.href = out.toDataURL("image/png"); link.click(); status.value = "PNG exported";
 }
 function addColor() { if (!palette.value.includes(color.value)) palette.value.push(color.value); }
-function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(24, zoom.value + amount)); }
+function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(128, zoom.value + amount)); }
 
 </script>
 
