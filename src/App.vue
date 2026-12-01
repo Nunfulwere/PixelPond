@@ -3,7 +3,7 @@ import { computed, markRaw, nextTick, onMounted, ref } from "vue";
 import {
   ArrowDownToLine, Brush, Check, Eraser, Eye, EyeOff, Layers, PaintBucket, Pipette,
   Plus, Trash2, Undo2, Redo2, ZoomIn, ZoomOut, Grid2X2,
-  Palette, RotateCcw, ChevronUp, ChevronDown
+  Palette, RotateCcw, ChevronUp, ChevronDown, Hand
 } from "lucide-vue-next";
 
 const SIZE = 32;
@@ -274,7 +274,7 @@ function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(128, zoo
         <button :class="{ active: tool === 'pencil' }" title="Pencil" @click="tool = 'pencil'"><Brush /></button>
         <button :class="{ active: tool === 'eraser' }" title="Eraser" @click="tool = 'eraser'"><Eraser /></button>
         <button :class="{ active: tool === 'fill' }" title="Bucket fill" @click="tool = 'fill'"><PaintBucket /></button>
-        <button :class="{ active: tool === 'eyedropper' }" title="Eyedropper" @click="tool = 'eyedropper'"><Pipette /></button>
+        <button :class="{ active: tool === 'eyedropper' }" title="Eyedropper" @click="tool = 'eyedropper'"><Pipette /></button><button :class="{ active: tool === 'hand' }" title="Pan canvas (Space + drag)" @click="tool = 'hand'"><Hand /></button>
         <div class="rail-rule"></div><button title="Clear active layer" @click="clearCanvas"><RotateCcw /></button>
         <div class="rail-spacer"></div><button title="Layers panel" @click="activeTab = 'layers'"><Layers /></button>
       </aside>
@@ -324,6 +324,6 @@ function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(128, zoo
         <div class="inspector-bottom"><span>MADE FOR MAKING</span><span>✿ &nbsp; pixelpond v0.2</span></div>
       </aside>
     </div>
-    <div class="mobile-toolbar"><button :class="{ active: tool === 'pencil' }" @click="tool = 'pencil'"><Brush /> Pencil</button><button :class="{ active: tool === 'eraser' }" @click="tool = 'eraser'"><Eraser /> Eraser</button><button @click="undo"><Undo2 /> Undo</button><button @click="activeTab = 'layers'"><Layers /> Layers</button><button @click="exportPng"><ArrowDownToLine /> Export</button></div>
+    <div class="mobile-toolbar"><button :class="{ active: tool === 'pencil' }" @click="tool = 'pencil'"><Brush /> Pencil</button><button :class="{ active: tool === 'eraser' }" @click="tool = 'eraser'"><Eraser /> Eraser</button><button :class="{ active: tool === 'hand' }" @click="tool = 'hand'"><Hand /> Pan</button><button @click="undo"><Undo2 /> Undo</button><button @click="activeTab = 'layers'"><Layers /> Layers</button><button @click="exportPng"><ArrowDownToLine /> Export</button></div>
   </main>
 </template>
