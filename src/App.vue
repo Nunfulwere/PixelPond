@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, markRaw, onMounted, ref } from "vue";
-import PixelKitTest from "./components/PixelKitTest.vue";
 import {
   ArrowDownToLine, Brush, Check, Eraser, Eye, EyeOff, Layers, PaintBucket, Pipette,
   Plus, Trash2, Undo2, Redo2, ZoomIn, ZoomOut, Grid2X2,
@@ -152,8 +151,16 @@ function pointerDistance() {
 function handlePointerDown(event: PointerEvent) {
   if (event.pointerType === "touch") {
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (activePointers.size === 2) { isDrawing.value = false; pinchStartDistance = pointerDistance(); pinchStartZoom = zoom.value; event.preventDefault(); return; }
-    if (activePointers.size > 2) return;
+    // Capture each finger so both pointer streams keep reaching the canvas during a pinch.
+    const target = event.currentTarget as HTMLCanvasElement;
+    try { target.setPointerCapture(event.pointerId); } catch { /* The pointer may already have been released. */ }
+    if (activePointers.size >= 2) {
+      if (isDrawing.value) stopDraw();
+      pinchStartDistance = pointerDistance();
+      pinchStartZoom = zoom.value;
+      event.preventDefault();
+      return;
+    }
   }
   startDraw(event);
 }
@@ -162,15 +169,29 @@ function handlePointerMove(event: PointerEvent) {
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (activePointers.size >= 2) {
       const distance = pointerDistance();
-      if (pinchStartDistance > 0) zoom.value = Math.max(8, Math.min(128, Math.round(pinchStartZoom * distance / pinchStartDistance)));
-      event.preventDefault(); return;
+      if (pinchStartDistance > 0) {
+        zoom.value = Math.max(8, Math.min(128, Math.round(pinchStartZoom * distance / pinchStartDistance)));
+      }
+      event.preventDefault();
+      return;
     }
   }
   moveDraw(event);
 }
 function handlePointerUp(event: PointerEvent) {
-  if (event.pointerType === "touch") { activePointers.delete(event.pointerId); if (activePointers.size < 2) pinchStartDistance = 0; }
+  if (event.pointerType === "touch") {
+    activePointers.delete(event.pointerId);
+    if (activePointers.size < 2) pinchStartDistance = 0;
+    if (activePointers.size === 0) stopDraw();
+    return;
+  }
   stopDraw();
+}
+function handleCanvasWheel(event: WheelEvent) {
+  // Ctrl/Command + trackpad pinch is reported as a modified wheel event by desktop browsers.
+  if (!event.ctrlKey && !event.metaKey) return;
+  event.preventDefault();
+  changeZoom(event.deltaY < 0 ? 2 : -2);
 }
 function startDraw(event: PointerEvent) {
   if (!activeLayer.value?.visible) { status.value = "Show this layer before drawing"; return; }
@@ -274,8 +295,8 @@ function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(128, zoo
         <div class="canvas-stage">
           <div class="canvas-card">
             <div class="canvas-topline"><span>✿ &nbsp; artwork space</span><span>32 × 32</span></div>
-            <div class="canvas-mat"><div class="canvas-wrap" :style="{ width: `${zoom * 16}px` }">
-              <canvas ref="canvas" width="32" height="32" :class="{ 'with-grid': showGrid }" @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp" @pointercancel="handlePointerUp" @pointerleave="stopDraw" />
+            <div class="canvas-mat" @wheel="handleCanvasWheel"><div class="canvas-wrap" :style="{ width: `${zoom * 16}px` }">
+              <canvas ref="canvas" width="32" height="32" :class="{ 'with-grid': showGrid }" @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp" @pointercancel="handlePointerUp" />
             </div></div>
             <div class="canvas-foot"><span>● {{ tool }} tool · {{ activeLayer?.name }}</span><span>✦ Make something lovely</span></div>
           </div>
@@ -312,7 +333,6 @@ function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(128, zoo
             <p class="coming-note">Select a layer to draw on it. Double-tap its name to rename. Hidden layers won't appear in your export.</p>
           </section>
         </template>
-        <PixelKitTest />
         <div class="inspector-bottom"><span>MADE FOR MAKING</span><span>✿ &nbsp; pixelpond v0.2</span></div>
       </aside>
     </div>
