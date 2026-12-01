@@ -457,3 +457,73 @@ button, input { font: inherit; }
   .color-current { gap: 6px; padding: 6px; }
   .color-current .px-color-picker { width: 32px; min-width: 32px; max-width: 32px; flex-basis: 32px; }
 }
+
+/* PixelPond 0.5 — consistent pixel edges and an unclipped, usable color picker. */
+/* A pixel border must meet its own fill: no rounded white antialiasing at corners. */
+.topbar, .tool-rail, .inspector, .canvas-card, .canvas-stage,
+.project-title, .icon-button, .export-button, .panel-tabs,
+.panel-tabs button, .panel-section, .color-current, .subtle-button,
+.mobile-toolbar, .mobile-toolbar button, .zoom-controls button,
+.layer-row, .layer-thumb, .layer-visibility, .layer-actions button,
+.palette-grid button, .brand-mark,
+[class*="px-"], [class^="px-"],
+[class*="px-"] *, [class^="px-"] *,
+[class*="px-"]::before, [class*="px-"]::after,
+[class^="px-"]::before, [class^="px-"]::after {
+  border-radius: 0 !important;
+}
+.topbar, .tool-rail, .inspector, .canvas-card, .canvas-stage,
+.project-title, .color-current, .layer-row, .subtle-button,
+.mobile-toolbar, .panel-tabs button, .zoom-controls button {
+  border-color: var(--pixel-line) !important;
+}
+.topbar, .tool-rail, .inspector, .canvas-card {
+  box-shadow: 2px 2px 0 var(--pixel-line) !important;
+}
+.tool-rail button.active, .export-button, .pixelium-tool.active {
+  box-shadow: 2px 2px 0 #244333 !important;
+}
+.panel-tabs button.selected, .mobile-toolbar button.active {
+  outline: 1px solid var(--pixel-line);
+  box-shadow: inset 0 -2px 0 var(--pixel-line) !important;
+}
+/* Keep the picker trigger compact, but never clip its popup or pointer target. */
+.inspector { overflow: visible !important; }
+.color-current {
+  position: relative;
+  z-index: 3;
+  overflow: visible !important;
+  min-width: 0;
+}
+.color-current .px-color-picker {
+  position: relative;
+  z-index: 4;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  flex: 0 0 40px !important;
+  overflow: visible !important;
+}
+.color-current .px-color-picker,
+.color-current .px-color-picker * {
+  border-radius: 0 !important;
+}
+.color-current > div {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.color-current strong {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(8px, 2.5vw, 11px);
+  letter-spacing: -0.35px;
+}
+.color-current small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
