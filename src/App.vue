@@ -32,6 +32,9 @@ const history = ref<Snapshot[]>([]);
 const historyIndex = ref(-1);
 const status = ref("Ready to create");
 const projectName = ref("Untitled pond");
+const activePointers = new Map<number, { x: number; y: number }>();
+let pinchStartDistance = 0;
+let pinchStartZoom = 16;
 const palette = ref(["#315f48","#6d9d55","#a9c96b","#dce5c9","#f6edcf","#e9a66f","#d77e69","#7898a0","#52616b","#252d31","#ffffff","#b8c9a0"]);
 const activeLayer = computed(() => layers.value.find(layer => layer.id === activeLayerId.value) ?? layers.value[0]);
 const zoomLabel = computed(() => `${Math.round(zoom.value / 16 * 100)}%`);
@@ -140,6 +143,34 @@ function floodFill(startX: number, startY: number) {
   ctx.putImageData(image, 0, 0);
   render();
 }
+function pointerDistance() {
+  const points = [...activePointers.values()];
+  if (points.length < 2) return 0;
+  return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+}
+function handlePointerDown(event: PointerEvent) {
+  if (event.pointerType === "touch") {
+    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (activePointers.size === 2) { isDrawing.value = false; pinchStartDistance = pointerDistance(); pinchStartZoom = zoom.value; event.preventDefault(); return; }
+    if (activePointers.size > 2) return;
+  }
+  startDraw(event);
+}
+function handlePointerMove(event: PointerEvent) {
+  if (event.pointerType === "touch" && activePointers.has(event.pointerId)) {
+    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (activePointers.size >= 2) {
+      const distance = pointerDistance();
+      if (pinchStartDistance > 0) zoom.value = Math.max(8, Math.min(24, Math.round(pinchStartZoom * distance / pinchStartDistance)));
+      event.preventDefault(); return;
+    }
+  }
+  moveDraw(event);
+}
+function handlePointerUp(event: PointerEvent) {
+  if (event.pointerType === "touch") { activePointers.delete(event.pointerId); if (activePointers.size < 2) pinchStartDistance = 0; }
+  stopDraw();
+}
 function startDraw(event: PointerEvent) {
   if (!activeLayer.value?.visible) { status.value = "Show this layer before drawing"; return; }
   const p = point(event);
@@ -243,7 +274,7 @@ function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(24, zoom
           <div class="canvas-card">
             <div class="canvas-topline"><span>✿ &nbsp; artwork space</span><span>32 × 32</span></div>
             <div class="canvas-mat"><div class="canvas-wrap" :style="{ width: `${zoom * 16}px`, height: `${zoom * 16}px` }">
-              <canvas ref="canvas" width="32" height="32" :class="{ 'with-grid': showGrid }" @pointerdown="startDraw" @pointermove="moveDraw" @pointerup="stopDraw" @pointercancel="stopDraw" @pointerleave="stopDraw" />
+              <canvas ref="canvas" width="32" height="32" :class="{ 'with-grid': showGrid }" @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp" @pointercancel="handlePointerUp" @pointerleave="stopDraw" />
             </div></div>
             <div class="canvas-foot"><span>● {{ tool }} tool · {{ activeLayer?.name }}</span><span>✦ Make something lovely</span></div>
           </div>
