@@ -325,6 +325,6 @@ function changeZoom(amount: number) { const mat = canvasMat.value; const next = 
         <div class="inspector-bottom"><span>MADE FOR MAKING</span><span>✿ &nbsp; pixelpond v0.2</span></div>
       </aside>
     </div>
-    <div class="mobile-toolbar"><button :class="{ active: tool === 'pencil' }" @click="tool = 'pencil'"><Brush /> Pencil</button><button :class="{ active: tool === 'eraser' }" @click="tool = 'eraser'"><Eraser /> Eraser</button><button :class="{ active: tool === 'hand' }" @click="tool = 'hand'"><Hand /> Pan</button><button @click="undo"><Undo2 /> Undo</button><button @click="activeTab = 'layers'"><Layers /> Layers</button><button @click="exportPng"><ArrowDownToLine /> Export</button></div>
+    <div class="mobile-toolbar"><px-button size="small" shape="rect" variant="plain" :class="{ active: tool === 'pencil' }" @click="tool = 'pencil'"><Brush /> Pencil</px-button><px-button size="small" shape="rect" variant="plain" :class="{ active: tool === 'eraser' }" @click="tool = 'eraser'"><Eraser /> Eraser</px-button><px-button size="small" shape="rect" variant="plain" :class="{ active: tool === 'hand' }" @click="tool = 'hand'"><Hand /> Pan</px-button><px-button size="small" shape="rect" variant="plain" @click="undo"><Undo2 /> Undo</px-button><px-button size="small" shape="rect" variant="plain" @click="activeTab = 'layers'"><Layers /> Layers</px-button><px-button size="small" shape="rect" variant="primary" @click="exportPng"><ArrowDownToLine /> Export</px-button></div>
   </main>
 </template>
