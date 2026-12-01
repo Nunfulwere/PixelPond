@@ -380,3 +380,17 @@ button, input { font: inherit; }
 .canvas-wrap { flex: 0 0 auto; }
 .mobile-toolbar { overflow-x: auto; justify-content: flex-start; }
 .mobile-toolbar button { flex: 0 0 auto; white-space: nowrap; }
+
+
+/* Pixelium controls tuned to PixelPond's compact pond-green editor. */
+.pixelium-tool { width: 34px; height: 34px; min-width: 34px; padding: 0 !important; }
+.pixelium-tool.active { color: #f8f5e9 !important; background: #315f48 !important; border: 2px solid #244333 !important; box-shadow: 2px 2px 0 #9caf8e !important; }
+.pixelium-icon { width: 30px; height: 30px; min-width: 30px; padding: 0 !important; }
+.pixelium-zoom { min-width: 25px; height: 25px; padding: 0 6px !important; }
+.pixelium-zoom.selected, .panel-tabs .selected { color: #315f48 !important; background: #e5eddc !important; border: 1px solid #9db58d !important; }
+.color-current .px-color-picker { width: 40px; min-width: 40px; flex: 0 0 40px; }
+.brush-section .px-slider { width: 100%; margin: 7px 0 2px; }
+.subtle-button { min-height: 29px; }
+.mobile-toolbar .px-button { flex: 0 0 auto; min-width: max-content; padding: 6px 7px !important; font-size: 9px; }
+.mobile-toolbar .px-button.active { color: #315f48 !important; background: #e7eedc !important; border-color: #a9c69a !important; }
+.mobile-toolbar .px-button:focus-visible, .pixelium-tool:focus-visible { outline: 2px solid #6d9d55; outline-offset: 2px; }
