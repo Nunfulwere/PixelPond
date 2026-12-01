@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "lucide-vue-next": "^0.468.0",
-    "vue": "^3.5.13"
+    "vue": "^3.5.13",
+    "@pixelium/web-vue": "^0.2.2"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
