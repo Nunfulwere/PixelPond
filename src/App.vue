@@ -35,6 +35,16 @@ const projectName = ref("Untitled pond");
 const palette = ref(["#315f48","#6d9d55","#a9c96b","#dce5c9","#f6edcf","#e9a66f","#d77e69","#7898a0","#52616b","#252d31","#ffffff","#b8c9a0"]);
 const activeLayer = computed(() => layers.value.find(layer => layer.id === activeLayerId.value) ?? layers.value[0]);
 const zoomLabel = computed(() => `${Math.round(zoom.value / 16 * 100)}%`);
+function handleShortcut(event: KeyboardEvent) {
+  const target = event.target as HTMLElement | null;
+  if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); event.shiftKey ? redo() : undo(); return; }
+  if (event.key.toLowerCase() === "b") tool.value = "pencil";
+  if (event.key.toLowerCase() === "e") tool.value = "eraser";
+  if (event.key === "+" || event.key === "=") zoom.value = Math.min(24, zoom.value + 2);
+  if (event.key === "-") zoom.value = Math.max(8, zoom.value - 2);
+}
+onMounted(() => { initCanvas(); window.addEventListener("keydown", handleShortcut); });
 
 function makeLayer(id: number, name: string): ArtLayer {
   const buffer = document.createElement("canvas");
@@ -172,7 +182,7 @@ function exportPng() {
 }
 function addColor() { if (!palette.value.includes(color.value)) palette.value.push(color.value); }
 function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(24, zoom.value + amount)); }
-onMounted(initCanvas);
+
 </script>
 
 <template>
