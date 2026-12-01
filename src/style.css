@@ -225,3 +225,74 @@ canvas:not(.with-grid) { background-color: #f5f7ef; }
   .mobile-toolbar { gap: 2px; padding: 5px; border-radius: 8px; }
   .mobile-toolbar button { gap: 3px; padding: 7px 5px; font-size: 9px; }
 }
+
+
+/* PixelPond 0.4 — mobile viewport repair + unmistakable pixel-editor chrome */
+@media (max-width: 620px) {
+  .workspace {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100%;
+    min-width: 0;
+    gap: 9px;
+  }
+  .tool-rail { display: none !important; }
+  .canvas-area, .inspector { grid-column: 1 / -1 !important; width: 100%; min-width: 0; }
+  .canvas-heading { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .canvas-heading > div:first-child { min-width: 0; }
+  .canvas-heading h1 { font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+  .canvas-meta { flex: none; gap: 4px; font-size: 8px; white-space: nowrap; }
+  .canvas-stage { width: 100%; min-width: 0; overflow: hidden; }
+  .canvas-card { width: 100%; min-width: 0; }
+  .canvas-mat { width: 100%; min-width: 0; display: grid; place-items: center; overflow: hidden; }
+  .canvas-wrap {
+    width: min(76vw, 390px) !important;
+    height: min(76vw, 390px) !important;
+    max-width: 100%;
+    flex: none;
+  }
+  .canvas-status { width: 100%; min-width: 0; }
+  .inspector { display: block !important; }
+  .mobile-toolbar { width: 100%; min-width: 0; }
+}
+@media (min-width: 621px) and (max-width: 900px) {
+  .workspace { grid-template-columns: 42px minmax(0, 1fr) !important; }
+  .canvas-area { grid-column: 2; min-width: 0; }
+  .inspector { grid-column: 2; min-width: 0; }
+}
+
+/* Pixel editor visual language: hard pixel edges, inset panels, restrained palette */
+:root {
+  --pixel-line: #8fa486;
+  --pixel-shadow: #c6d2b8;
+  --pixel-panel: #f7f5e8;
+}
+button, .topbar, .tool-rail, .inspector, .canvas-card, .canvas-stage,
+.project-title, .icon-button, .export-button, .panel-tabs button,
+.color-current, .subtle-button, .mobile-toolbar, .zoom-controls button,
+.layer-row, .palette-grid button, .brand-mark {
+  border-radius: 2px !important;
+}
+.topbar, .tool-rail, .inspector, .canvas-card {
+  border: 2px solid var(--pixel-line);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+.brand-mark { border: 2px solid #244333; box-shadow: 2px 2px 0 #9caf8e; }
+.tool-rail button.active, .export-button {
+  border: 2px solid #244333;
+  box-shadow: 2px 2px 0 #9caf8e;
+}
+.panel-tabs button.selected, .mobile-toolbar button.active {
+  outline: 1px solid #91a985;
+  box-shadow: inset 0 -2px 0 #c1d2b5;
+}
+.canvas-stage {
+  background-color: #dfe8d4;
+  background-image: linear-gradient(90deg, #cbd8bf 1px, transparent 1px), linear-gradient(#cbd8bf 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.canvas-card { image-rendering: pixelated; }
+.palette-grid button { border: 2px solid #f7f5e8; box-shadow: 0 0 0 1px #8fa486; }
+.layer-row.active-layer { box-shadow: inset 3px 0 #315f48, 2px 2px 0 #c6d2b8; }
+button { transition: background-color .08s linear, transform .08s linear; }
+button:active { transform: translate(1px, 1px); }
