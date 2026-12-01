@@ -1,20 +1,18 @@
 # PixelPond 🌱
 
-A cozy little browser-based pixel art studio.
+A cozy browser-based pixel art studio.
 
 ## Current prototype — v0.2
 - Vue 3, TypeScript and Vite
-- Responsive sage-and-forest-green workspace
 - 32 × 32 transparent drawing canvas
 - Pencil and eraser with adjustable brush size
-- Color picker and editable swatches
-- Zoom and pixel grid toggle
-- Multi-layer editing: add, select, rename, hide/show, reorder and delete layers
-- Layer-aware undo and redo history
-- PNG export at 16× scale with hidden layers excluded
+- Color picker, custom swatches, zoom and pixel grid
+- Multi-layer editing: add, select, rename, hide/show, reorder and delete
+- Layer-aware undo and redo
+- PNG export at 16× scale
 
-## Planned
-Selection and shape tools, bucket fill, opacity controls, animation timeline, GIF/spritesheet export, and project save/load.
+## Next development milestone
+Bucket fill, line, rectangle, ellipse and eyedropper tools; then project save/load and animation.
 
 ## Run locally
 Requires Node.js 20.19+ or 22.12+.
@@ -22,17 +20,13 @@ Requires Node.js 20.19+ or 22.12+.
 ```sh
 npm install
 npm run dev
+npm run build
 ```
 
-Build with `npm run build`.
-
-## Tech stack
-- [Vue 3](https://vuejs.org/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vite.dev/)
-- [Lucide](https://lucide.dev/) icons
+## Stack
+Vue 3 · TypeScript · Vite · Lucide
 
 ## License
-MIT — see [LICENSE](LICENSE).
+MIT — see LICENSE.
 
 Made with care, one pixel at a time.
