@@ -37,6 +37,7 @@ const activePointers = new Map<number, { x: number; y: number }>();
 let pinchStartDistance = 0;
 let pinchStartZoom = 16;
 let panPointer: { id: number; x: number; y: number } | null = null;
+let pinchAnchor = { x: 0, y: 0, left: 0, top: 0 };
 let spaceDown = false;
 const palette = ref(["#315f48","#6d9d55","#a9c96b","#dce5c9","#f6edcf","#e9a66f","#d77e69","#7898a0","#52616b","#252d31","#ffffff","#b8c9a0"]);
 const activeLayer = computed(() => layers.value.find(layer => layer.id === activeLayerId.value) ?? layers.value[0]);
@@ -157,7 +158,7 @@ function handlePointerDown(event: PointerEvent) {
   if (event.pointerType === "touch") {
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     try { target.setPointerCapture(event.pointerId); } catch { /* ignore */ }
-    if (activePointers.size >= 2) { if (isDrawing.value) stopDraw(); pinchStartDistance = pointerDistance(); pinchStartZoom = zoom.value; panPointer = null; event.preventDefault(); return; }
+    if (activePointers.size >= 2) { if (isDrawing.value) stopDraw(); pinchStartDistance = pointerDistance(); pinchStartZoom = zoom.value; panPointer = null; const pts = [...activePointers.values()]; const midX = (pts[0].x + pts[1].x) / 2; const midY = (pts[0].y + pts[1].y) / 2; const rect = canvasMat.value?.getBoundingClientRect(); pinchAnchor = { x: rect ? midX - rect.left : 0, y: rect ? midY - rect.top : 0, left: canvasMat.value?.scrollLeft ?? 0, top: canvasMat.value?.scrollTop ?? 0 }; event.preventDefault(); return; }
     if (tool.value === "hand") { panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY }; event.preventDefault(); return; }
   }
   if (event.pointerType === "mouse" && (spaceDown || tool.value === "hand")) { panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY }; try { target.setPointerCapture(event.pointerId); } catch { /* ignore */ } event.preventDefault(); return; }
@@ -166,7 +167,7 @@ function handlePointerDown(event: PointerEvent) {
 function handlePointerMove(event: PointerEvent) {
   if (event.pointerType === "touch" && activePointers.has(event.pointerId)) {
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (activePointers.size >= 2) { const distance = pointerDistance(); if (pinchStartDistance > 0) zoom.value = Math.max(8, Math.min(128, Math.round(pinchStartZoom * distance / pinchStartDistance))); event.preventDefault(); return; }
+    if (activePointers.size >= 2) { const distance = pointerDistance(); if (pinchStartDistance > 0) { const next = Math.max(8, Math.min(128, Math.round(pinchStartZoom * distance / pinchStartDistance))); const mat = canvasMat.value; if (mat) { const ratio = next / pinchStartZoom; zoom.value = next; void nextTick(() => { if (canvasMat.value) { canvasMat.value.scrollLeft = Math.max(0, pinchAnchor.left + pinchAnchor.x * ratio - pinchAnchor.x); canvasMat.value.scrollTop = Math.max(0, pinchAnchor.top + pinchAnchor.y * ratio - pinchAnchor.y); } }); } } event.preventDefault(); return; }
   }
   if (panPointer?.id === event.pointerId && canvasMat.value) { canvasMat.value.scrollLeft -= event.clientX - panPointer.x; canvasMat.value.scrollTop -= event.clientY - panPointer.y; panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY }; event.preventDefault(); return; }
   moveDraw(event);
@@ -253,7 +254,7 @@ function exportPng() {
   link.href = out.toDataURL("image/png"); link.click(); status.value = "PNG exported";
 }
 function addColor() { if (!palette.value.includes(color.value)) palette.value.push(color.value); }
-function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(128, zoom.value + amount)); }
+function changeZoom(amount: number) { const mat = canvasMat.value; const next = Math.max(8, Math.min(128, zoom.value + amount)); if (!mat) { zoom.value = next; return; } const x = mat.clientWidth / 2; const y = mat.clientHeight / 2; const ratio = next / zoom.value; const left = mat.scrollLeft + x; const top = mat.scrollTop + y; zoom.value = next; void nextTick(() => { if (canvasMat.value) { canvasMat.value.scrollLeft = Math.max(0, left * ratio - x); canvasMat.value.scrollTop = Math.max(0, top * ratio - y); } }); }
 
 </script>
 
