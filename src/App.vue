@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, markRaw, onMounted, ref } from "vue";
+import PixelKitTest from "./components/PixelKitTest.vue";
 import {
   ArrowDownToLine, Brush, Check, Eraser, Eye, EyeOff, Layers, PaintBucket, Pipette,
   Plus, Trash2, Undo2, Redo2, ZoomIn, ZoomOut, Grid2X2,
@@ -311,6 +312,7 @@ function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(128, zoo
             <p class="coming-note">Select a layer to draw on it. Double-tap its name to rename. Hidden layers won't appear in your export.</p>
           </section>
         </template>
+        <PixelKitTest />
         <div class="inspector-bottom"><span>MADE FOR MAKING</span><span>✿ &nbsp; pixelpond v0.2</span></div>
       </aside>
     </div>
