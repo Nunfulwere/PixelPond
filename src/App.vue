@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, markRaw, onMounted, ref } from "vue";
 import {
-  ArrowDownToLine, Brush, Check, Eraser, Eye, EyeOff, Layers,
+  ArrowDownToLine, Brush, Check, Eraser, Eye, EyeOff, Layers, PaintBucket, Pipette,
   Plus, Trash2, Undo2, Redo2, ZoomIn, ZoomOut, Grid2X2,
   Palette, RotateCcw, ChevronUp, ChevronDown
 } from "lucide-vue-next";
 
 const SIZE = 32;
-type Tool = "pencil" | "eraser";
+type Tool = "pencil" | "eraser" | "fill" | "eyedropper";
 interface ArtLayer {
   id: number;
   name: string;
@@ -41,6 +41,8 @@ function handleShortcut(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); event.shiftKey ? redo() : undo(); return; }
   if (event.key.toLowerCase() === "b") tool.value = "pencil";
   if (event.key.toLowerCase() === "e") tool.value = "eraser";
+  if (event.key.toLowerCase() === "g") tool.value = "fill";
+  if (event.key.toLowerCase() === "i") tool.value = "eyedropper";
   if (event.key === "+" || event.key === "=") zoom.value = Math.min(24, zoom.value + 2);
   if (event.key === "-") zoom.value = Math.max(8, zoom.value - 2);
 }
@@ -116,12 +118,41 @@ function stamp(x: number, y: number) {
   else { c.fillStyle = color.value; c.fillRect(x - Math.floor(s / 2), y - Math.floor(s / 2), s, s); }
   render();
 }
+function floodFill(startX: number, startY: number) {
+  const ctx = activeLayer.value.canvas.getContext("2d")!;
+  const image = ctx.getImageData(0, 0, SIZE, SIZE);
+  const data = image.data;
+  const start = (startY * SIZE + startX) * 4;
+  const target = [data[start], data[start + 1], data[start + 2], data[start + 3]];
+  const hex = color.value.replace("#", "");
+  const replacement = [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16), 255];
+  if (target.every((value, i) => value === replacement[i])) return;
+  const stack: Array<[number, number]> = [[startX, startY]];
+  while (stack.length) {
+    const [x, y] = stack.pop()!;
+    if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) continue;
+    const offset = (y * SIZE + x) * 4;
+    if (data[offset] !== target[0] || data[offset + 1] !== target[1] || data[offset + 2] !== target[2] || data[offset + 3] !== target[3]) continue;
+    data[offset] = replacement[0]; data[offset + 1] = replacement[1];
+    data[offset + 2] = replacement[2]; data[offset + 3] = replacement[3];
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  ctx.putImageData(image, 0, 0);
+  render();
+}
 function startDraw(event: PointerEvent) {
   if (!activeLayer.value?.visible) { status.value = "Show this layer before drawing"; return; }
+  const p = point(event);
+  if (tool.value === "eyedropper") {
+    const sample = canvas.value?.getContext("2d")?.getImageData(p.x, p.y, 1, 1).data;
+    if (sample && sample[3] > 0) color.value = "#" + [sample[0], sample[1], sample[2]].map(v => v.toString(16).padStart(2, "0")).join("");
+    status.value = "Color sampled"; return;
+  }
+  if (tool.value === "fill") { saveHistory(); floodFill(p.x, p.y); saveHistory(); status.value = "Area filled"; return; }
   isDrawing.value = true;
   canvas.value?.setPointerCapture(event.pointerId);
   saveHistory();
-  const p = point(event); stamp(p.x, p.y);
+  stamp(p.x, p.y);
 }
 function moveDraw(event: PointerEvent) {
   if (!isDrawing.value) return;
@@ -201,6 +232,8 @@ function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(24, zoom
         <div class="rail-label">TOOLS</div>
         <button :class="{ active: tool === 'pencil' }" title="Pencil" @click="tool = 'pencil'"><Brush /></button>
         <button :class="{ active: tool === 'eraser' }" title="Eraser" @click="tool = 'eraser'"><Eraser /></button>
+        <button :class="{ active: tool === 'fill' }" title="Bucket fill" @click="tool = 'fill'"><PaintBucket /></button>
+        <button :class="{ active: tool === 'eyedropper' }" title="Eyedropper" @click="tool = 'eyedropper'"><Pipette /></button>
         <div class="rail-rule"></div><button title="Clear active layer" @click="clearCanvas"><RotateCcw /></button>
         <div class="rail-spacer"></div><button title="Layers panel" @click="activeTab = 'layers'"><Layers /></button>
       </aside>
