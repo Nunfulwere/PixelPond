@@ -273,7 +273,7 @@ function changeZoom(amount: number) { zoom.value = Math.max(8, Math.min(24, zoom
         <div class="canvas-stage">
           <div class="canvas-card">
             <div class="canvas-topline"><span>✿ &nbsp; artwork space</span><span>32 × 32</span></div>
-            <div class="canvas-mat"><div class="canvas-wrap" :style="{ width: `${zoom * 16}px`, height: `${zoom * 16}px` }">
+            <div class="canvas-mat"><div class="canvas-wrap" :style="{ width: `${zoom * 16}px` }">
               <canvas ref="canvas" width="32" height="32" :class="{ 'with-grid': showGrid }" @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp" @pointercancel="handlePointerUp" @pointerleave="stopDraw" />
             </div></div>
             <div class="canvas-foot"><span>● {{ tool }} tool · {{ activeLayer?.name }}</span><span>✦ Make something lovely</span></div>
