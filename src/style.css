@@ -372,3 +372,11 @@ button, input { font: inherit; }
     max-height: none !important;
   }
 }
+
+
+/* Canvas navigation: a hand tool pans the scrollable artwork viewport. */
+.canvas-mat { cursor: grab; scrollbar-width: thin; }
+.canvas-mat:active { cursor: grabbing; }
+.canvas-wrap { flex: 0 0 auto; }
+.mobile-toolbar { overflow-x: auto; justify-content: flex-start; }
+.mobile-toolbar button { flex: 0 0 auto; white-space: nowrap; }
