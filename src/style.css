@@ -394,3 +394,66 @@ button, input { font: inherit; }
 .mobile-toolbar .px-button { flex: 0 0 auto; min-width: max-content; padding: 6px 7px !important; font-size: 9px; }
 .mobile-toolbar .px-button.active { color: #315f48 !important; background: #e7eedc !important; border-color: #a9c69a !important; }
 .mobile-toolbar .px-button:focus-visible, .pixelium-tool:focus-visible { outline: 2px solid #6d9d55; outline-offset: 2px; }
+
+
+/* Pixel-perfect pass: force the UI chrome and Pixelium controls onto hard edges. */
+.topbar, .tool-rail, .inspector, .canvas-card, .canvas-stage,
+.project-title, .icon-button, .export-button, .panel-tabs,
+.panel-tabs button, .panel-section, .color-current, .subtle-button,
+.mobile-toolbar, .mobile-toolbar button, .zoom-controls button,
+.layer-row, .layer-thumb, .layer-visibility, .layer-actions button,
+.palette-grid button, .brand-mark,
+[class*="px-"], [class^="px-"] {
+  border-radius: 0 !important;
+}
+
+/* Pixelium may put its visible surface on nested elements, not the Vue root. */
+.topbar [class*="px-"], .tool-rail [class*="px-"],
+.inspector [class*="px-"], .mobile-toolbar [class*="px-"] {
+  border-radius: 0 !important;
+  filter: none;
+}
+.pixelium-tool, .pixelium-icon, .pixelium-zoom,
+.mobile-toolbar .px-button, .panel-tabs .px-button,
+.color-current .px-color-picker {
+  border-radius: 0 !important;
+}
+.topbar, .tool-rail, .inspector, .canvas-card, .canvas-stage,
+.project-title, .color-current, .layer-row, .subtle-button,
+.mobile-toolbar, .panel-tabs button, .zoom-controls button {
+  box-shadow: 2px 2px 0 var(--pixel-shadow) !important;
+}
+.color-current {
+  min-width: 0;
+  overflow: hidden;
+}
+.color-current .px-color-picker {
+  width: 36px;
+  min-width: 36px;
+  max-width: 36px;
+  flex: 0 0 36px;
+  overflow: hidden;
+}
+.color-current > div {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.color-current strong {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(8px, 2.5vw, 11px);
+  letter-spacing: -0.35px;
+}
+.color-current small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .color-current { gap: 6px; padding: 6px; }
+  .color-current .px-color-picker { width: 32px; min-width: 32px; max-width: 32px; flex-basis: 32px; }
+}
