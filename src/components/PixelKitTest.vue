@@ -17,7 +17,7 @@ const selected = ref(false);
   >
     <div class="pxlkit-test-heading">
       <span class="pxlkit-test-label">PIXEL UI TEST</span>
-      <PixelBadge surface="pixel" tone="green" size="xs">FROG GREEN</PixelBadge>
+      <PixelBadge surface="pixel" tone="green" size="sm">FROG GREEN</PixelBadge>
     </div>
     <p class="pxlkit-test-copy">Real Pxlkit controls with PixelPond colors.</p>
     <div class="pxlkit-test-actions">
