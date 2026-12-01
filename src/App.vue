@@ -264,20 +264,20 @@ function changeZoom(amount: number) { const mat = canvasMat.value; const next = 
       <div class="brand"><div class="brand-mark"><span>✿</span></div><div><strong>pixelpond</strong><small>little art, big ideas</small></div></div>
       <div class="project-title"><span class="status-dot"></span><input v-model="projectName" aria-label="Project name" /><span class="saved-label"><Check :size="13" /> Session ready</span></div>
       <div class="top-actions">
-        <button class="icon-button" title="Undo" :disabled="historyIndex <= 0" @click="undo"><Undo2 /></button>
-        <button class="icon-button" title="Redo" :disabled="historyIndex >= history.length - 1" @click="redo"><Redo2 /></button>
-        <span class="top-divider"></span><button class="export-button" @click="exportPng"><ArrowDownToLine :size="16" /> Export PNG</button>
+        <px-button class="icon-button pixelium-icon" size="small" shape="square" variant="plain" title="Undo" :disabled="historyIndex <= 0" @click="undo"><Undo2 /></px-button>
+        <px-button class="icon-button pixelium-icon" size="small" shape="square" variant="plain" title="Redo" :disabled="historyIndex >= history.length - 1" @click="redo"><Redo2 /></px-button>
+        <span class="top-divider"></span><px-button class="export-button" size="small" shape="rect" theme="primary" @click="exportPng"><ArrowDownToLine :size="16" /> Export PNG</px-button>
       </div>
     </header>
     <div class="workspace">
       <aside class="tool-rail">
         <div class="rail-label">TOOLS</div>
-        <button :class="{ active: tool === 'pencil' }" title="Pencil" @click="tool = 'pencil'"><Brush /></button>
-        <button :class="{ active: tool === 'eraser' }" title="Eraser" @click="tool = 'eraser'"><Eraser /></button>
-        <button :class="{ active: tool === 'fill' }" title="Bucket fill" @click="tool = 'fill'"><PaintBucket /></button>
-        <button :class="{ active: tool === 'eyedropper' }" title="Eyedropper" @click="tool = 'eyedropper'"><Pipette /></button><button :class="{ active: tool === 'hand' }" title="Pan canvas (Space + drag)" @click="tool = 'hand'"><Hand /></button>
-        <div class="rail-rule"></div><button title="Clear active layer" @click="clearCanvas"><RotateCcw /></button>
-        <div class="rail-spacer"></div><button title="Layers panel" @click="activeTab = 'layers'"><Layers /></button>
+        <px-button class="pixelium-tool" size="small" shape="square" variant="plain" :class="{ active: tool === 'pencil' }" title="Pencil" @click="tool = 'pencil'"><Brush /></px-button>
+        <px-button class="pixelium-tool" size="small" shape="square" variant="plain" :class="{ active: tool === 'eraser' }" title="Eraser" @click="tool = 'eraser'"><Eraser /></px-button>
+        <px-button class="pixelium-tool" size="small" shape="square" variant="plain" :class="{ active: tool === 'fill' }" title="Bucket fill" @click="tool = 'fill'"><PaintBucket /></px-button>
+        <px-button class="pixelium-tool" size="small" shape="square" variant="plain" :class="{ active: tool === 'eyedropper' }" title="Eyedropper" @click="tool = 'eyedropper'"><Pipette /></px-button><px-button class="pixelium-tool" size="small" shape="square" variant="plain" :class="{ active: tool === 'hand' }" title="Pan canvas (Space + drag)" @click="tool = 'hand'"><Hand /></px-button>
+        <div class="rail-rule"></div><px-button class="pixelium-tool" size="small" shape="square" variant="plain" title="Clear active layer" @click="clearCanvas"><RotateCcw /></px-button>
+        <div class="rail-spacer"></div><px-button class="pixelium-tool" size="small" shape="square" variant="plain" title="Layers panel" @click="activeTab = 'layers'"><Layers /></px-button>
       </aside>
       <section class="canvas-area">
         <div class="canvas-heading"><div><span class="eyebrow">YOUR CANVAS</span><h1>A fresh little canvas</h1></div><div class="canvas-meta"><span class="live-dot"></span> 32 × 32 px <span>·</span> RGBA</div></div>
@@ -292,25 +292,25 @@ function changeZoom(amount: number) { const mat = canvasMat.value; const next = 
           <div class="floating-hint">✧ &nbsp; Every pixel has a story</div>
         </div>
         <footer class="canvas-status"><span>{{ status }}</span><div class="zoom-controls">
-          <button @click="changeZoom(-2)" title="Zoom out"><ZoomOut :size="15" /></button><span>{{ zoomLabel }}</span><button @click="changeZoom(2)" title="Zoom in"><ZoomIn :size="15" /></button>
-          <button class="grid-toggle" :class="{ selected: showGrid }" @click="showGrid = !showGrid"><Grid2X2 :size="14" /> Grid</button>
+          <px-button class="pixelium-zoom" size="small" shape="square" variant="plain" title="Zoom out" @click="changeZoom(-2)"><ZoomOut :size="15" /></px-button><span>{{ zoomLabel }}</span><px-button class="pixelium-zoom" size="small" shape="square" variant="plain" title="Zoom in" @click="changeZoom(2)"><ZoomIn :size="15" /></px-button>
+          <px-button class="grid-toggle pixelium-zoom" size="small" shape="rect" variant="plain" :class="{ selected: showGrid }" @click="showGrid = !showGrid"><Grid2X2 :size="14" /> Grid</px-button>
         </div></footer>
       </section>
       <aside class="inspector">
-        <div class="panel-tabs"><button :class="{ selected: activeTab === 'palette' }" @click="activeTab = 'palette'"><Palette :size="15" /> Colors</button><button :class="{ selected: activeTab === 'layers' }" @click="activeTab = 'layers'"><Layers :size="15" /> Layers</button></div>
+        <div class="panel-tabs"><px-button size="small" shape="rect" variant="plain" :class="{ selected: activeTab === 'palette' }" @click="activeTab = 'palette'"><Palette :size="15" /> Colors</px-button><px-button size="small" shape="rect" variant="plain" :class="{ selected: activeTab === 'layers' }" @click="activeTab = 'layers'"><Layers :size="15" /> Layers</px-button></div>
         <template v-if="activeTab === 'palette'">
           <section class="panel-section"><div class="section-title"><span>ACTIVE COLOR</span><span>✿</span></div>
-            <div class="color-current"><input v-model="color" type="color" aria-label="Choose drawing color" /><div><strong>{{ color.toUpperCase() }}</strong><small>Click to change color</small></div></div>
+            <div class="color-current"><px-color-picker v-model="color" size="small" mode="hex" :include-alpha="false" :preset="palette" /><div><strong>{{ color.toUpperCase() }}</strong><small>Choose a pond color</small></div></div>
             <div class="palette-grid"><button v-for="swatch in palette" :key="swatch" :style="{ background: swatch }" :class="{ chosen: color.toLowerCase() === swatch.toLowerCase() }" :title="swatch" @click="color = swatch"><Check v-if="color.toLowerCase() === swatch.toLowerCase()" :size="13" /></button></div>
-            <button class="subtle-button" @click="addColor">+ Add current color</button>
+            <px-button class="subtle-button" size="small" shape="rect" variant="outline" theme="success" block @click="addColor">+ Add current color</px-button>
           </section>
-          <section class="panel-section brush-section"><div class="section-title"><span>BRUSH SIZE</span><strong>{{ brushSize }} px</strong></div><input v-model.number="brushSize" type="range" min="1" max="6" /><div class="range-labels"><span>Fine</span><span>Chunky</span></div></section>
+          <section class="panel-section brush-section"><div class="section-title"><span>BRUSH SIZE</span><strong>{{ brushSize }} px</strong></div><px-slider v-model="brushSize" :min="1" :max="6" :step="1" :tooltip="false" /><div class="range-labels"><span>Fine</span><span>Chunky</span></div></section>
           <section class="tip-card"><span>☘</span><div><strong>A little tip</strong><p>Use separate layers for your background, shapes and tiny finishing details.</p></div></section>
         </template>
         <template v-else>
           <section class="panel-section layers-panel">
             <div class="section-title"><span>LAYERS</span><span>{{ layers.length }} layer{{ layers.length === 1 ? '' : 's' }}</span></div>
-            <button class="subtle-button add-layer" @click="addLayer"><Plus :size="14" /> Add new layer</button>
+            <px-button class="subtle-button add-layer" size="small" shape="rect" variant="outline" theme="success" block @click="addLayer"><Plus :size="14" /> Add new layer</px-button>
             <div class="layer-list">
               <div v-for="(layer, index) in [...layers].reverse()" :key="layer.id" class="layer-row" :class="{ 'active-layer': layer.id === activeLayerId }" @click="activeLayerId = layer.id">
                 <button class="layer-visibility" :title="layer.visible ? 'Hide layer' : 'Show layer'" @click.stop="toggleLayer(layer)"><Eye v-if="layer.visible" :size="15" /><EyeOff v-else :size="15" /></button>
