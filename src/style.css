@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@400;500;600;700;800;900&family=Press+Start+2P&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "@pxlkit/ui-kit-vue/styles.css";
 
 :root {
   font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
@@ -14,6 +15,27 @@
   --cream: #f2eedc;
   --line: #d6ddc6;
   --muted: #84947b;
+  /* Pxlkit tokens remapped to PixelPond's frog-and-pond palette. */
+  --retro-bg: #e8edda;
+  --retro-surface: #eef2e5;
+  --retro-card: #f8f5e9;
+  --retro-text: #304b3b;
+  --retro-border: #c5d2b5;
+  --retro-border-strong: #849b75;
+  --retro-primary: #315f48;
+  --retro-secondary: #e9a66f;
+  --retro-accent: #a9c96b;
+  --retro-muted: #84947b;
+  --retro-green: #6d9d55;
+  --retro-green-hover: #315f48;
+  --retro-cyan: #7898a0;
+  --retro-red: #d77e69;
+  --retro-gold: #e9a66f;
+  --retro-purple: #8c7aa8;
+  --retro-pink: #d77e9a;
+  --retro-shadow-green: rgba(49, 95, 72, 0.28);
+  --retro-shadow-green-lg: rgba(49, 95, 72, 0.18);
+  --retro-shadow-gold: rgba(233, 166, 111, 0.28);
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
